@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blog Platform</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .post { border-bottom: 1px solid #ccc; margin-bottom: 20px; }
+        nav a { margin: 0 5px; }
+    </style>
+</head>
+<body>
+    <h1>Blog Posts</h1>
+
+    <!-- Search -->
+    <form method="get">
+        <input type="text" name="q" placeholder="Search..." value="{{ query|default:'' }}">
+        
+        <!-- Category Filter -->
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.name }}" {% if category_filter == cat.name %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+            {% endfor %}
+        </select>
+        
+        <button type="submit">Search</button>
+    </form>
+
+    <!-- Posts -->
+    {% for post in page_obj %}
+        <div class="post">
+            <h2>{{ post.title }}</h2>
+            <p><em>{{ post.published_date }}</em> | Category: {{ post.category.name }}</p>
+            <p>{{ post.content|truncatewords:30 }}</p>
+        </div>
+    {% empty %}
+        <p>No posts found.</p>
+    {% endfor %}
+
+    <!-- Pagination -->
+    <nav>
+        {% if page_obj.has_previous %}
+            <a href="?q={{ query }}&category={{ category_filter }}&page={{ page_obj.previous_page_number }}">Prev</a>
+        {% endif %}
+
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+        {% if page_obj.has_next %}
+            <a href="?q={{ query }}&category={{ category_filter }}&page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+    </nav>
+</body>
+</html>
